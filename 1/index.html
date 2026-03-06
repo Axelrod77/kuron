@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuron — AI Sales Intelligence</title>
+  <meta name="description" content="A council of AI minds. One mission: book your next meeting. Kuron is an AI-powered sales platform with 13 specialized agents orchestrated by COUNSELL — a multi-LLM reasoning engine.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.4);
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.6);
+      --text-tertiary: rgba(255, 255, 255, 0.4);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #000;
+      color: var(--text-primary);
+      font-family: 'Space Grotesk', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.25rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700; font-size: 1.25rem;
+      letter-spacing: 0.15em;
+      color: var(--text-primary); text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex; gap: 2rem; list-style: none; align-items: center;
+    }
+    .nav-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; color: var(--text-secondary);
+      text-decoration: none; letter-spacing: 0.05em;
+      text-transform: uppercase; transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .nav-cta {
+      padding: 0.5rem 1.25rem !important;
+      border: 1px solid var(--accent) !important;
+      border-radius: 4px; color: var(--accent) !important;
+      transition: all 0.3s !important;
+    }
+    .nav-cta:hover { background: var(--accent) !important; color: #000 !important; }
+
+    .nav-toggle {
+      display: none; background: none; border: none;
+      color: var(--text-primary); font-size: 1.5rem; cursor: pointer;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      padding: 6rem 2rem 4rem; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(59,130,246,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 20% 70%, rgba(59,130,246,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 30%, rgba(139,92,246,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: ''; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 60px 60px; pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+    .hero-badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(59,130,246,0.3);
+      padding: 0.4rem 1rem; border-radius: 2px; margin-bottom: 2rem;
+      background: rgba(59,130,246,0.05);
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 800; letter-spacing: 0.05em; line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 .slash { color: var(--accent); margin: 0 0.15em; }
+
+    .hero .subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 600px; margin: 0 auto 1rem; font-weight: 300;
+    }
+    .hero .thesis {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; color: var(--text-tertiary);
+      max-width: 650px; margin: 0 auto 2.5rem; line-height: 1.7;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: 0.95rem;
+      padding: 0.9rem 2.5rem;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary); text-decoration: none;
+      border-radius: 4px; cursor: pointer;
+      transition: all 0.3s; backdrop-filter: blur(10px);
+      letter-spacing: 0.05em;
+    }
+    .btn-primary:hover {
+      background: rgba(59,130,246,0.15);
+      border-color: var(--accent);
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    /* SECTIONS */
+    section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 700; letter-spacing: 0.03em; margin-bottom: 1rem;
+    }
+    .section-subtitle {
+      color: var(--text-secondary); font-size: 1.1rem;
+      max-width: 650px; font-weight: 300; margin-bottom: 3rem;
+    }
+
+    .divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+    }
+
+    /* COUNSELL */
+    .counsell-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-top: 2rem;
+    }
+    .counsell-step {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 8px; padding: 2rem; backdrop-filter: blur(10px);
+      transition: all 0.3s;
+    }
+    .counsell-step:hover {
+      border-color: rgba(59,130,246,0.3); transform: translateY(-4px);
+    }
+    .step-number {
+      font-family: 'Orbitron', sans-serif; font-size: 2.5rem;
+      font-weight: 800; color: rgba(59,130,246,0.2); margin-bottom: 0.75rem;
+    }
+    .counsell-step h3 {
+      font-family: 'Orbitron', sans-serif; font-size: 1rem;
+      font-weight: 600; letter-spacing: 0.05em; margin-bottom: 0.75rem;
+    }
+    .counsell-step p { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
+
+    .llm-nodes {
+      display: flex; gap: 1rem; justify-content: center;
+      margin: 3rem 0 1rem; flex-wrap: wrap;
+    }
+    .llm-node {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 6px; padding: 0.75rem 1.5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+      letter-spacing: 0.05em; color: var(--text-secondary); transition: all 0.3s;
+      position: relative;
+    }
+    .llm-node:hover {
+      border-color: var(--accent); color: var(--text-primary);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    /* Animated connection lines between nodes */
+    .llm-connector {
+      display: flex; align-items: center; justify-content: center;
+      margin: 1.5rem 0; gap: 0.5rem;
+    }
+    .connector-line {
+      height: 1px; flex: 1; max-width: 80px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.3;
+    }
+    .connector-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); opacity: 0.5;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.3); }
+    }
+
+    .counsell-modes {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1rem; margin-top: 2.5rem;
+    }
+    .mode-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 6px; padding: 1.25rem; text-align: center;
+      transition: all 0.3s;
+    }
+    .mode-card:hover { border-color: rgba(59,130,246,0.2); }
+    .mode-name {
+      font-family: 'Orbitron', sans-serif; font-size: 0.75rem;
+      font-weight: 600; letter-spacing: 0.1em; margin-bottom: 0.4rem;
+    }
+    .mode-llms {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+      color: var(--accent); margin-bottom: 0.4rem;
+    }
+    .mode-desc { font-size: 0.75rem; color: var(--text-tertiary); line-height: 1.4; }
+
+    .counsell-quote {
+      text-align: center; margin-top: 3rem; padding: 2rem;
+      border-left: 2px solid rgba(59,130,246,0.3);
+      max-width: 700px; margin-left: auto; margin-right: auto;
+    }
+    .counsell-quote blockquote {
+      font-style: italic; color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.5rem;
+    }
+    .counsell-quote cite {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-tertiary);
+    }
+
+    /* AB TESTING CALLOUT */
+    .ab-callout {
+      background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(139,92,246,0.05));
+      border: 1px solid rgba(59,130,246,0.2);
+      border-radius: 8px; padding: 2rem; margin-top: 2.5rem;
+      display: flex; gap: 1.5rem; align-items: flex-start;
+    }
+    .ab-icon {
+      font-size: 2rem; flex-shrink: 0; margin-top: 0.25rem;
+    }
+    .ab-callout h4 {
+      font-family: 'Orbitron', sans-serif; font-size: 0.85rem;
+      font-weight: 600; letter-spacing: 0.05em; margin-bottom: 0.5rem;
+    }
+    .ab-callout p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; }
+
+    /* AGENTS */
+    .agents-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .agent-category { margin-bottom: 2.5rem; }
+    .agent-category-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--text-tertiary); margin-bottom: 1rem;
+      padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .agent-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 6px; padding: 1.25rem; backdrop-filter: blur(10px);
+      transition: all 0.3s;
+    }
+    .agent-card:hover {
+      border-color: rgba(59,130,246,0.3); transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .agent-card .agent-id {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+      color: var(--accent); letter-spacing: 0.1em; margin-bottom: 0.5rem;
+    }
+    .agent-card h4 {
+      font-family: 'Orbitron', sans-serif; font-size: 0.8rem;
+      font-weight: 600; letter-spacing: 0.03em; margin-bottom: 0.4rem;
+    }
+    .agent-card p { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
+    .agent-card .counsell-tag {
+      display: inline-block; margin-top: 0.6rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+      color: var(--accent); border: 1px solid rgba(59,130,246,0.2);
+      padding: 0.15rem 0.5rem; border-radius: 2px;
+      background: rgba(59,130,246,0.05);
+    }
+
+    /* PLATFORM SERVICES */
+    .services-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem; margin-top: 1.5rem;
+    }
+    .service-card {
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 6px; padding: 1.25rem; transition: all 0.3s;
+    }
+    .service-card:hover { border-color: rgba(255,255,255,0.12); }
+    .service-card h4 {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem;
+      font-weight: 600; margin-bottom: 0.3rem;
+    }
+    .service-card p { font-size: 0.78rem; color: var(--text-tertiary); line-height: 1.5; }
+    .service-tag {
+      display: inline-block; margin-top: 0.5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+      color: var(--text-tertiary); border: 1px solid rgba(255,255,255,0.06);
+      padding: 0.15rem 0.5rem; border-radius: 2px; letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* HOW IT WORKS */
+    .steps-flow {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem; margin-top: 2rem;
+    }
+    .flow-step { text-align: center; position: relative; }
+    .flow-step::after {
+      content: '→'; position: absolute; right: -1rem; top: 2rem;
+      color: var(--text-tertiary); font-size: 1.2rem;
+    }
+    .flow-step:last-child::after { display: none; }
+    .flow-icon {
+      width: 56px; height: 56px; margin: 0 auto 1rem;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .flow-step h4 {
+      font-family: 'Orbitron', sans-serif; font-size: 0.8rem;
+      font-weight: 600; margin-bottom: 0.5rem; letter-spacing: 0.03em;
+    }
+    .flow-step p { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; }
+
+    /* AUTONOMY */
+    .autonomy-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-top: 2rem;
+    }
+    .autonomy-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 8px; padding: 1.75rem; transition: all 0.3s;
+    }
+    .autonomy-card:hover { border-color: rgba(59,130,246,0.2); transform: translateY(-2px); }
+    .autonomy-level {
+      font-family: 'Orbitron', sans-serif; font-size: 0.7rem;
+      font-weight: 700; color: var(--accent); letter-spacing: 0.1em;
+      margin-bottom: 0.3rem;
+    }
+    .autonomy-card h4 {
+      font-family: 'Orbitron', sans-serif; font-size: 0.9rem;
+      font-weight: 600; margin-bottom: 0.6rem;
+    }
+    .autonomy-card p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; }
+    .autonomy-default {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+      color: var(--text-tertiary); margin-top: 0.75rem; line-height: 1.5;
+    }
+
+    /* PRICING */
+    .pricing-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    }
+    .pricing-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 8px; padding: 2.5rem 2rem; backdrop-filter: blur(10px);
+      transition: all 0.3s; position: relative;
+    }
+    .pricing-card:hover { border-color: rgba(59,130,246,0.3); transform: translateY(-4px); }
+    .pricing-card.featured {
+      border-color: rgba(59,130,246,0.3);
+      box-shadow: 0 0 40px rgba(59,130,246,0.1);
+    }
+    .pricing-card.featured::before {
+      content: 'MOST POPULAR'; position: absolute; top: -0.6rem; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.15em; background: var(--accent); color: #000;
+      padding: 0.2rem 0.75rem; border-radius: 2px; font-weight: 600;
+    }
+    .pricing-tier {
+      font-family: 'Orbitron', sans-serif; font-size: 0.8rem;
+      font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 0.5rem;
+    }
+    .pricing-target { font-size: 0.8rem; color: var(--text-tertiary); margin-bottom: 1.5rem; }
+    .pricing-amount {
+      font-family: 'Orbitron', sans-serif; font-size: 2.5rem;
+      font-weight: 800; margin-bottom: 0.25rem;
+    }
+    .pricing-amount span { font-size: 0.9rem; font-weight: 400; color: var(--text-secondary); }
+    .pricing-meeting {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+      color: var(--accent); margin-bottom: 0.3rem;
+    }
+    .pricing-alt {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+      color: var(--text-tertiary); margin-bottom: 1.5rem;
+    }
+    .pricing-features { list-style: none; margin-bottom: 2rem; }
+    .pricing-features li {
+      font-size: 0.85rem; color: var(--text-secondary); padding: 0.4rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .pricing-features li::before { content: '→'; color: var(--accent); font-size: 0.7rem; }
+    .pricing-btn {
+      display: block; width: 100%; padding: 0.75rem; text-align: center;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.85rem;
+      border: 1px solid var(--glass-border); background: var(--glass-bg);
+      color: var(--text-primary); border-radius: 4px; cursor: pointer;
+      transition: all 0.3s; text-decoration: none; letter-spacing: 0.03em;
+    }
+    .pricing-btn:hover { border-color: var(--accent); background: rgba(59,130,246,0.1); }
+    .pricing-card.featured .pricing-btn {
+      background: var(--accent); border-color: var(--accent); color: #000;
+    }
+    .pricing-card.featured .pricing-btn:hover { box-shadow: 0 0 20px var(--accent-glow); }
+    .pricing-note {
+      text-align: center; margin-top: 2rem;
+      font-size: 0.85rem; color: var(--text-tertiary);
+    }
+    .pricing-note em { color: var(--text-secondary); }
+
+    /* TRUST */
+    .trust-section { text-align: center; }
+    .trust-badges {
+      display: flex; justify-content: center; gap: 2.5rem;
+      flex-wrap: wrap; margin-top: 2rem;
+    }
+    .trust-badge { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+    .trust-icon {
+      width: 48px; height: 48px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .trust-badge span {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+      color: var(--text-secondary); letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .trust-detail {
+      font-size: 0.75rem; color: var(--text-tertiary); max-width: 600px;
+      margin: 2rem auto 0; line-height: 1.6; text-align: center;
+    }
+
+    /* EARLY ACCESS */
+    .early-access {
+      text-align: center; padding: 6rem 2rem; position: relative;
+    }
+    .early-access::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(59,130,246,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .ea-form {
+      position: relative; z-index: 2; max-width: 500px;
+      margin: 2rem auto 0; display: flex; gap: 0.75rem;
+    }
+    .ea-form input {
+      flex: 1; padding: 0.85rem 1.25rem;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 4px; color: var(--text-primary);
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem;
+      outline: none; transition: border-color 0.3s;
+    }
+    .ea-form input::placeholder { color: var(--text-tertiary); }
+    .ea-form input:focus { border-color: var(--accent); }
+    .ea-form button {
+      padding: 0.85rem 2rem; background: var(--accent); border: none;
+      border-radius: 4px; color: #000;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; transition: all 0.3s; white-space: nowrap;
+    }
+    .ea-form button:hover { box-shadow: 0 0 25px var(--accent-glow); }
+    .ea-success {
+      display: none; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem; color: var(--accent); margin-top: 1rem;
+    }
+    .ea-success.show { display: block; }
+    .ea-form.hidden { display: none; }
+
+    /* FOOTER */
+    footer {
+      padding: 3rem 2rem; text-align: center;
+      border-top: 1px solid var(--glass-border); position: relative;
+    }
+    footer::before {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 200px;
+      background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.5));
+      pointer-events: none;
+    }
+    .footer-logo {
+      font-family: 'Orbitron', sans-serif; font-weight: 700;
+      font-size: 1rem; letter-spacing: 0.15em; margin-bottom: 1rem;
+    }
+    .footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; }
+    .footer-links a {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+      color: var(--text-tertiary); text-decoration: none;
+      letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--text-secondary); }
+    .footer-copy { font-size: 0.75rem; color: var(--text-tertiary); }
+
+    /* ANIMATIONS */
+    .fade-in {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .counsell-grid, .autonomy-grid { grid-template-columns: 1fr; }
+      .counsell-modes { grid-template-columns: repeat(2, 1fr); }
+      .steps-flow { grid-template-columns: repeat(2, 1fr); }
+      .flow-step::after { display: none; }
+      .pricing-cards { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+      .nav-links { display: none; }
+      .nav-toggle { display: block; }
+      .nav-links.show {
+        display: flex; flex-direction: column;
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: rgba(0,0,0,0.95); padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--glass-border);
+      }
+      .ab-callout { flex-direction: column; }
+    }
+    @media (max-width: 600px) {
+      .steps-flow, .counsell-modes { grid-template-columns: 1fr; }
+      .ea-form { flex-direction: column; }
+      section { padding: 4rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="logo">KUR<span>O</span>N</a>
+    <ul class="nav-links">
+      <li><a href="#counsell">COUNSELL</a></li>
+      <li><a href="#agents">Agents</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#early-access" class="nav-cta">Early Access</a></li>
+    </ul>
+    <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('show')" aria-label="Menu">&#9776;</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">AI-Powered Sales Development</div>
+      <h1>KURON <span class="slash">//</span> AI SALES INTELLIGENCE</h1>
+      <p class="subtitle">A council of AI minds. One mission: book your next meeting.</p>
+      <p class="thesis">Multi-LLM orchestration produces measurably better sales outcomes than any single model. We ship with a hypothesis and let the data speak.</p>
+      <a href="#early-access" class="btn-primary">Request Early Access</a>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- COUNSELL -->
+  <section id="counsell" class="fade-in">
+    <div class="section-label">// Core Technology</div>
+    <h2 class="section-title">MEET YOUR COUNSELL</h2>
+    <p class="section-subtitle">Best-of-N generation with structured cross-model evaluation and chairman synthesis. Four frontier LLMs compete and critique each other before any output reaches a prospect.</p>
+
+    <div class="llm-nodes">
+      <div class="llm-node">GPT</div>
+      <div class="llm-node">GEMINI</div>
+      <div class="llm-node">CLAUDE</div>
+      <div class="llm-node">GROK</div>
+    </div>
+
+    <div class="llm-connector">
+      <div class="connector-line"></div>
+      <div class="connector-dot"></div>
+      <div class="connector-line"></div>
+      <div class="connector-dot" style="animation-delay:0.5s"></div>
+      <div class="connector-line"></div>
+      <div class="connector-dot" style="animation-delay:1s"></div>
+      <div class="connector-line"></div>
+    </div>
+
+    <div class="counsell-grid">
+      <div class="counsell-step">
+        <div class="step-number">01</div>
+        <h3>GENERATE</h3>
+        <p>Each LLM independently produces its best output. No groupthink — maximum diversity of approach. Different training data means different insights.</p>
+      </div>
+      <div class="counsell-step">
+        <div class="step-number">02</div>
+        <h3>REVIEW</h3>
+        <p>All outputs are anonymized and peer-reviewed on structured rubrics. LLMs are empirically better at evaluating than generating — this catches what generation misses.</p>
+      </div>
+      <div class="counsell-step">
+        <div class="step-number">03</div>
+        <h3>SYNTHESIZE</h3>
+        <p>The Chairman model receives all outputs, scores, and justifications. It selects the best, merges the strongest elements, or rewrites from scratch — informed by everything.</p>
+      </div>
+    </div>
+
+    <div class="counsell-modes">
+      <div class="mode-card">
+        <div class="mode-name">SOLO</div>
+        <div class="mode-llms">1 LLM &middot; $</div>
+        <div class="mode-desc">High-volume tasks, data lookups</div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-name">DUO</div>
+        <div class="mode-llms">2 LLMs &middot; $$</div>
+        <div class="mode-desc">Daily outreach, post drafts</div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-name">QUORUM</div>
+        <div class="mode-llms">3 LLMs &middot; $$$</div>
+        <div class="mode-desc">Important prospects, strategic content</div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-name">FULL COUNCIL</div>
+        <div class="mode-llms">4 LLMs &middot; $$$$</div>
+        <div class="mode-desc">Key account first-touch</div>
+      </div>
+    </div>
+
+    <div class="ab-callout">
+      <div class="ab-icon">&#9878;</div>
+      <div>
+        <h4>BUILT-IN A/B TESTING</h4>
+        <p>We don't just claim multi-LLM is better — we prove it. Kuron continuously runs controlled experiments: a holdout group runs Solo mode while the rest runs your configured Council level. Acceptance rates, response rates, meetings booked — all tracked and split by COUNSELL mode. The data speaks for itself.</p>
+      </div>
+    </div>
+
+    <div class="counsell-quote">
+      <blockquote>"Models are surprisingly willing to select another LLM's response as superior to their own."</blockquote>
+      <cite>— Andrej Karpathy, LLM Council Architecture</cite>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- AGENTS -->
+  <section id="agents" class="fade-in">
+    <div class="section-label">// Agent Swarm</div>
+    <h2 class="section-title">13 SPECIALIZED AGENTS</h2>
+    <p class="section-subtitle">Agents handle the work that requires AI reasoning. Platform services handle everything else — deterministic, reliable, cheap. No bloat.</p>
+
+    <div class="agent-category">
+      <div class="agent-category-label">Prospecting</div>
+      <div class="agents-grid">
+        <div class="agent-card">
+          <div class="agent-id">AGENT 01</div>
+          <h4>Navigator Search</h4>
+          <p>Translates plain English into optimized Sales Navigator searches across 34 lead filters.</p>
+          <span class="counsell-tag">COUNSELL: catches filter angles a single model misses</span>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 02</div>
+          <h4>ICP Builder</h4>
+          <p>Defines your Ideal Customer Profile from scratch or reverse-engineers it from closed-won deals.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 03</div>
+          <h4>Account Research</h4>
+          <p>Deep-dive prospect briefs with trigger events, mutual connections, and conversation starters.</p>
+          <span class="counsell-tag">COUNSELL: each LLM catches different signals</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-category">
+      <div class="agent-category-label">Content & Branding</div>
+      <div class="agents-grid">
+        <div class="agent-card">
+          <div class="agent-id">AGENT 04</div>
+          <h4>Post Writer</h4>
+          <p>LinkedIn posts that build your personal brand. Learns your voice, optimizes for the algorithm.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 05</div>
+          <h4>Profile Writer</h4>
+          <p>Headlines and About sections that position you as a trusted advisor. Draft mode — you paste.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 06</div>
+          <h4>Commentator</h4>
+          <p>Thoughtful comments on prospects' posts. Pre-generated daily batches, never generic.</p>
+          <span class="counsell-tag">COUNSELL: high-visibility, zero margin for error</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-category">
+      <div class="agent-category-label">Outreach & Engagement</div>
+      <div class="agents-grid">
+        <div class="agent-card">
+          <div class="agent-id">AGENT 07</div>
+          <h4>Connection Request</h4>
+          <p>Personalized 300-char connection notes. A/B tested, acceptance-rate optimized.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 08</div>
+          <h4>Outreach Message</h4>
+          <p>First messages that get responses. Direct pitch, value-first, question-led, referral-based variants.</p>
+          <span class="counsell-tag">COUNSELL: first impressions are everything</span>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 09</div>
+          <h4>Conversation</h4>
+          <p>Multi-turn DM management. Objection handling, sentiment detection, meeting booking. Defaults to Draft mode.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 10</div>
+          <h4>Follow-Up</h4>
+          <p>Each follow-up adds new value. Hard stop after configurable max. Never just "bumping."</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 11</div>
+          <h4>Referral</h4>
+          <p>Maps warm introduction paths through 2nd-degree connections. Drafts referral requests.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-category">
+      <div class="agent-category-label">Strategy</div>
+      <div class="agents-grid">
+        <div class="agent-card">
+          <div class="agent-id">AGENT 12</div>
+          <h4>Campaign Strategist</h4>
+          <p>End-to-end campaign design. Audience segments, message sequences, COUNSELL mode per step.</p>
+        </div>
+        <div class="agent-card">
+          <div class="agent-id">AGENT 13</div>
+          <h4>Competitive Intel</h4>
+          <p>Monitors competitors. Alerts when prospects engage with competitor content. Battlecard-ready.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform Services -->
+    <div style="margin-top: 3rem;">
+      <div class="section-label">// Platform Services — No LLM Needed</div>
+      <p style="color: var(--text-tertiary); font-size: 0.85rem; margin-bottom: 1.5rem; max-width: 600px;">Deterministic systems that just work. Lead scoring, timing alerts, CRM sync, analytics — reliable infrastructure, not agents.</p>
+      <div class="services-grid">
+        <div class="service-card">
+          <h4>Lead Scoring Engine</h4>
+          <p>XGBoost/LightGBM on historical data. Hot / Warm / Nurture tiers, re-scored daily.</p>
+          <span class="service-tag">Classical ML</span>
+        </div>
+        <div class="service-card">
+          <h4>Timing Engine</h4>
+          <p>Trigger event monitoring. "Strike now" alerts for job changes, funding, hiring surges.</p>
+          <span class="service-tag">Rule Engine</span>
+        </div>
+        <div class="service-card">
+          <h4>CRM Sync</h4>
+          <p>Bi-directional sync with Salesforce, HubSpot, Pipedrive. Auto-logs everything.</p>
+          <span class="service-tag">CRUD + Webhooks</span>
+        </div>
+        <div class="service-card">
+          <h4>Analytics Dashboard</h4>
+          <p>Funnel metrics, per-agent ROI, COUNSELL mode comparison, exportable reports.</p>
+          <span class="service-tag">SQL + Charts</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="fade-in">
+    <div class="section-label">// Getting Started</div>
+    <h2 class="section-title">HOW IT WORKS</h2>
+    <p class="section-subtitle">15-minute onboarding. Working pipeline on Day 1. Quality improves every day as COUNSELL learns your voice.</p>
+
+    <div class="steps-flow">
+      <div class="flow-step">
+        <div class="flow-icon">&#128279;</div>
+        <h4>CONNECT</h4>
+        <p>Link your LinkedIn via OAuth. Kuron pulls your profile, posts, and voice patterns.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">&#127919;</div>
+        <h4>DEFINE</h4>
+        <p>Set your ICP and train your voice. Paste examples of how you actually write.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">&#9889;</div>
+        <h4>ACTIVATE</h4>
+        <p>Launch your agents. Set autonomy levels: Draft, Supervised, or Autonomous.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon">&#128197;</div>
+        <h4>BOOK</h4>
+        <p>Watch meetings land on your calendar. You pay when we deliver.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- AUTONOMY LEVELS -->
+  <section class="fade-in">
+    <div class="section-label">// Human in the Loop</div>
+    <h2 class="section-title">YOU'RE ALWAYS IN CONTROL</h2>
+    <p class="section-subtitle">Every agent runs at the autonomy level you choose. Start in Draft mode — nothing leaves without your approval.</p>
+
+    <div class="autonomy-grid">
+      <div class="autonomy-card">
+        <div class="autonomy-level">L1</div>
+        <h4>DRAFT</h4>
+        <p>Agent generates output. You review, edit, and approve before anything is sent. Full control.</p>
+        <div class="autonomy-default">Default for: all messaging agents</div>
+      </div>
+      <div class="autonomy-card">
+        <div class="autonomy-level">L2</div>
+        <h4>SUPERVISED</h4>
+        <p>Agent acts, you get a notification. 30-minute window to review, edit, or undo before it's final.</p>
+        <div class="autonomy-default">Default for: Post Writer, Commentator, Search</div>
+      </div>
+      <div class="autonomy-card">
+        <div class="autonomy-level">L3</div>
+        <h4>AUTONOMOUS</h4>
+        <p>Agent operates freely within guardrails. Rate limits, sentiment stops, compliance rules all enforced.</p>
+        <div class="autonomy-default">Default for: Research, ICP refinements</div>
+      </div>
+    </div>
+
+    <div class="ab-callout" style="margin-top: 2rem;">
+      <div class="ab-icon">&#128737;</div>
+      <div>
+        <h4>HARD-CODED SAFETY</h4>
+        <p>Prospect says "stop"? Agent stops immediately — regardless of autonomy level. 5 exchanges with no positive signal? Escalated to human. COUNSELL scores below 3/5 on any rubric dimension? Held for review. First 50 actions for any new user are forced to Draft mode. Trust is earned.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PRICING -->
+  <section id="pricing" class="fade-in">
+    <div class="section-label">// Pricing</div>
+    <h2 class="section-title">SKIN IN THE GAME</h2>
+    <p class="section-subtitle">Outcome-based with a monthly cap, or flat-rate all-inclusive. You choose. We're confident either way.</p>
+
+    <div class="pricing-cards">
+      <div class="pricing-card">
+        <div class="pricing-tier">Starter</div>
+        <div class="pricing-target">Individual SDRs</div>
+        <div class="pricing-amount">$99 <span>/user/mo</span></div>
+        <div class="pricing-meeting">+ $25/meeting booked (capped at $250/mo)</div>
+        <div class="pricing-alt">Or $199/mo flat-rate all-inclusive</div>
+        <ul class="pricing-features">
+          <li>8 core agents</li>
+          <li>Solo COUNSELL mode</li>
+          <li>1 LinkedIn account</li>
+          <li>HubSpot integration</li>
+          <li>Chrome extension</li>
+          <li>Email support</li>
+        </ul>
+        <a href="#early-access" class="pricing-btn">Get Started</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="pricing-tier">Growth</div>
+        <div class="pricing-target">Sales teams (5-20 reps)</div>
+        <div class="pricing-amount">$79 <span>/user/mo</span></div>
+        <div class="pricing-meeting">+ $20/meeting booked (capped at $400/mo)</div>
+        <div class="pricing-alt">Or $149/user/mo flat-rate all-inclusive</div>
+        <ul class="pricing-features">
+          <li>All 13 agents</li>
+          <li>Duo COUNSELL included</li>
+          <li>Up to 20 LinkedIn accounts</li>
+          <li>HubSpot + Salesforce</li>
+          <li>Advanced analytics</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#early-access" class="pricing-btn">Get Started</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-tier">Enterprise</div>
+        <div class="pricing-target">Sales orgs (50+ reps)</div>
+        <div class="pricing-amount">Custom</div>
+        <div class="pricing-meeting">Custom outcome pricing</div>
+        <div class="pricing-alt">Custom flat-rate available</div>
+        <ul class="pricing-features">
+          <li>All 13 agents + custom</li>
+          <li>Full Council included</li>
+          <li>Unlimited LinkedIn accounts</li>
+          <li>All integrations + custom</li>
+          <li>Dedicated CSM</li>
+          <li>Custom reporting</li>
+        </ul>
+        <a href="#early-access" class="pricing-btn">Contact Sales</a>
+      </div>
+    </div>
+
+    <p class="pricing-note"><em>"You pay when we deliver."</em> Outcome fees are capped monthly — the bill never surprises. Switch between outcome-based and flat-rate quarterly.</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TRUST -->
+  <section class="trust-section fade-in">
+    <div class="section-label">// Trust & Compliance</div>
+    <h2 class="section-title">BUILT RIGHT</h2>
+
+    <div class="trust-badges">
+      <div class="trust-badge">
+        <div class="trust-icon">&#128274;</div>
+        <span>LinkedIn API Only</span>
+      </div>
+      <div class="trust-badge">
+        <div class="trust-icon">&#128737;</div>
+        <span>SOC 2 Target</span>
+      </div>
+      <div class="trust-badge">
+        <div class="trust-icon">&#128272;</div>
+        <span>AES-256 Encryption</span>
+      </div>
+      <div class="trust-badge">
+        <div class="trust-icon">&#128100;</div>
+        <span>No Credential Storage</span>
+      </div>
+      <div class="trust-badge">
+        <div class="trust-icon">&#128203;</div>
+        <span>GDPR & CCPA</span>
+      </div>
+    </div>
+
+    <p class="trust-detail">No scraping. No browser automation. No headless Chrome. Chrome extension is read-overlay + clipboard only — never simulates clicks. Prompt injection protection on all prospect data. Your data trains YOUR agents only — never shared across customers. Annual third-party penetration testing.</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- EARLY ACCESS -->
+  <section id="early-access" class="early-access fade-in">
+    <div class="section-label">// Join the Waitlist</div>
+    <h2 class="section-title" style="position:relative;z-index:2">REQUEST EARLY ACCESS</h2>
+    <p class="section-subtitle" style="margin:0 auto 0;position:relative;z-index:2">Be among the first to deploy your AI sales council.</p>
+
+    <form class="ea-form" id="eaForm" onsubmit="return handleSubmit(event)">
+      <input type="email" placeholder="your@email.com" required>
+      <button type="submit">Request Access</button>
+    </form>
+    <div class="ea-success" id="eaSuccess">Thank you — you're on the list. We'll be in touch soon.</div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">KUR<span style="color:var(--accent)">O</span>N</div>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="mailto:hello@kuron.ai">Contact</a>
+    </div>
+    <p class="footer-copy">&copy; 2026 Kuron. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      document.getElementById('eaForm').classList.add('hidden');
+      document.getElementById('eaSuccess').classList.add('show');
+      return false;
+    }
+  </script>
+</body>
+</html>
